@@ -1,11 +1,11 @@
-# zenX Inventory Updater v1.1.5
+# zenX Inventory Updater v1.1.6
 One combined inventory module: bulk stock, price and status editing,
 a Maintenance tab (barcode, In Store / drop-ship, shipping tag, stock
 location), scan-to-count, CSV import/export and a full audit trail.
 Encapsulated plugin, no core edits. This replaces the separate
 zenX Inventory Maintenance plugin — disable/uninstall that one after
 installing this; the Maintenance tab keeps its page, filters and audit.
-Requires Zen Cart v2.2.2 or v2.2.3.
+Requires Zen Cart 2.0.0 through 2.2.3.
 
 ## Features
 - **Bulk edit**: filter by search (model/name/barcode), manufacturer,
@@ -49,3 +49,7 @@ retained on purpose; to purge them manually:
 ## v1.1.5 (2026-12-21)
 
 admin layout cleanup — How It Works help, unsaved-changes warning, sticky Maintenance save bar. Layout only — no settings, data or behavior changes.
+
+## v1.1.6 (2026-12-23)
+
+Zen Cart 2.0.0-2.2.3 compatibility: installer configuration key/group writes wrapped for 2.0.0 (no ScriptedInstallHelpers) and 2.0.1 (string-title addConfigurationGroup signature). Maintenance tab no longer assumes a products.vendor column (not core on any 2.x); it is used only when present, like the other optional columns.

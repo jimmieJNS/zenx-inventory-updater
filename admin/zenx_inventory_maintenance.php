@@ -53,7 +53,7 @@ $db->Execute("CREATE TABLE IF NOT EXISTS " . DB_PREFIX . "zenx_inventory_mainten
     PRIMARY KEY (audit_id), KEY idx_products (products_id), KEY idx_date (date_added)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4");
 
-$hasBarcode = $hasMpn = $hasShipping = $hasShipsVendor = $hasStockLoc = false;
+$hasBarcode = $hasMpn = $hasShipping = $hasShipsVendor = $hasStockLoc = $hasVendor = false;
 $cols = $db->Execute("SHOW COLUMNS FROM " . TABLE_PRODUCTS);
 while (!$cols->EOF) {
     switch ($cols->fields['Field']) {
@@ -62,6 +62,7 @@ while (!$cols->EOF) {
         case 'Shipping': $hasShipping = true; break;
         case 'ships_from_vendor': $hasShipsVendor = true; break;
         case 'products_stock_location': $hasStockLoc = true; break;
+        case 'vendor': $hasVendor = true; break;
     }
     $cols->MoveNext();
 }
@@ -240,7 +241,7 @@ if ($q !== '') {
     $ors = ["pd.products_name LIKE $like", "p.products_model LIKE $like"];
     if ($hasBarcode) $ors[] = "p.products_barcode LIKE $like";
     if ($hasMpn) $ors[] = "p.products_mpn LIKE $like";
-    $ors[] = "p.vendor LIKE $like";
+    if ($hasVendor) $ors[] = "p.vendor LIKE $like";
     if (ctype_digit($q)) $ors[] = "p.products_id = " . (int)$q;
     $where[] = '(' . implode(' OR ', $ors) . ')';
 }
@@ -287,7 +288,8 @@ if ($sort === 'exact' && $q !== '') {
 
 $rows = [];
 $rs = $db->Execute("SELECT p.products_id, p.products_model, p.products_quantity, p.products_price, p.products_status,"
-    . " p.products_image, p.master_categories_id, p.vendor,"
+    . " p.products_image, p.master_categories_id,"
+    . ($hasVendor ? " p.vendor," : " '' AS vendor,")
     . ($hasBarcode ? " p.products_barcode," : " '' AS products_barcode,")
     . ($hasMpn ? " p.products_mpn," : " '' AS products_mpn,")
     . ($hasShipping ? " p.Shipping," : " '' AS Shipping,")
@@ -411,7 +413,7 @@ body.zenx-dark #zim-page input[type=text],body.zenx-dark #zim-page input[type=nu
 <body>
 <?php require DIR_WS_INCLUDES . 'header.php'; ?>
 <div class="container-fluid"><div class="zim-wrap" id="zim-page">
-<h1>zenX Inventory Updater <span style="font-size:16px;opacity:.85">v1.1.5</span></h1>
+<h1>zenX Inventory Updater <span style="font-size:16px;opacity:.85">v1.1.6</span></h1>
 <div class="zim-tabs" role="navigation" aria-label="Inventory">
   <a href="<?php echo zen_href_link(FILENAME_ZENX_INVENTORY_UPDATER, 'tab=bulk'); ?>">Bulk edit</a>
   <a class="on" href="<?php echo zen_href_link(FILENAME_ZENX_INVENTORY_MAINTENANCE); ?>">Maintenance</a>
@@ -448,7 +450,7 @@ body.zenx-dark #zim-page input[type=text],body.zenx-dark #zim-page input[type=nu
         <button type="button" class="zim-step" data-step="1" aria-label="Plus one" title="Increase the quantity number by 1">+</button>
       </div>
     </div>
-    <div class="zim-field"><span class="zim-flabel">Location:</span>
+    <div class="zim-field"><span class="zim-flabel">Badge selector:</span>
       <div class="zim-qtyrow" style="margin-top:0">
         <label class="zim-choice" title="Ticked = this product is stocked In Store. Unticked = Ships from Vendor (drop-ship)."><input type="checkbox" name="quick_instore" value="1" <?php echo $qloc === 'In Store' ? 'checked' : ''; ?>> <span>In Store</span></label>
         <button type="submit" class="zim-btn green" title="Save the quantity action and In Store setting for this product">Save qty</button>
@@ -566,7 +568,7 @@ body.zenx-dark #zim-page input[type=text],body.zenx-dark #zim-page input[type=nu
     <div class="zim-field"><label for="bc-<?php echo $pid; ?>"><span>Barcode:</span></label>
       <div><input type="text" id="bc-<?php echo $pid; ?>" name="rows[<?php echo $pid; ?>][barcode]" value="<?php echo zim_e($r['products_barcode']); ?>" placeholder="No barcode — type to assign" autocomplete="off" class="zim-track">
       <?php if (!empty($r['products_barcode'])) echo '<div style="margin-top:5px">' . zim_barcode_svg((string)$r['products_barcode']) . '</div>'; ?></div></div>
-    <div class="zim-field"><label for="loc-<?php echo $pid; ?>"><span>Location:</span></label>
+    <div class="zim-field"><label for="loc-<?php echo $pid; ?>"><span>Badge selector:</span></label>
       <select id="loc-<?php echo $pid; ?>" name="rows[<?php echo $pid; ?>][location]" class="zim-track zim-loc">
         <option value="instore" <?php echo $loc === 'instore' ? 'selected' : ''; ?>>In Store</option>
         <option value="vendor" <?php echo $loc === 'vendor' ? 'selected' : ''; ?>>Ships from Vendor (drop-ship)</option>
