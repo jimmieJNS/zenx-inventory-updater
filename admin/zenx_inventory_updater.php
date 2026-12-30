@@ -1,4 +1,5 @@
 <?php
+if (!defined('IS_ADMIN_FLAG') && !is_file('includes/application_top.php')) { die('Illegal Access'); }
 /**
  * zenX Inventory Updater — admin.
  * Bulk stock/price/status, scan-to-count, CSV import/export with

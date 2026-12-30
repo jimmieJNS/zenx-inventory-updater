@@ -1,4 +1,5 @@
 <?php
+if (!defined('IS_ADMIN_FLAG') && PHP_SAPI !== 'cli') { die('Illegal Access'); }
 /**
  * zenX Inventory Updater — manager.
  * Original code. Bulk stock/price/status editing, scan-to-count,

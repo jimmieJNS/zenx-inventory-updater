@@ -1,4 +1,5 @@
 <?php
+if (!defined('IS_ADMIN_FLAG') && !is_file('includes/application_top.php')) { die('Illegal Access'); }
 /**
  * Catalog > zenX Inventory Updater > Maintenance tab (combined v1.1.0;
  * formerly the separate zenX Inventory Maintenance plugin).
@@ -413,7 +414,7 @@ body.zenx-dark #zim-page input[type=text],body.zenx-dark #zim-page input[type=nu
 <body>
 <?php require DIR_WS_INCLUDES . 'header.php'; ?>
 <div class="container-fluid"><div class="zim-wrap" id="zim-page">
-<h1>zenX Inventory Updater <span style="font-size:16px;opacity:.85">v1.1.6</span></h1>
+<h1>zenX Inventory Updater <span style="font-size:16px;opacity:.85">v1.1.7</span></h1>
 <div class="zim-tabs" role="navigation" aria-label="Inventory">
   <a href="<?php echo zen_href_link(FILENAME_ZENX_INVENTORY_UPDATER, 'tab=bulk'); ?>">Bulk edit</a>
   <a class="on" href="<?php echo zen_href_link(FILENAME_ZENX_INVENTORY_MAINTENANCE); ?>">Maintenance</a>
