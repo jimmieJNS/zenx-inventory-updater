@@ -24,6 +24,7 @@ $requireReason = ZenxInventoryUpdaterManager::setting('ZENX_INVENTORY_UPDATER_RE
 $allowPrice = ZenxInventoryUpdaterManager::setting('ZENX_INVENTORY_UPDATER_ALLOW_PRICE', 'true') === 'true';
 $allowCsv = ZenxInventoryUpdaterManager::setting('ZENX_INVENTORY_UPDATER_ALLOW_CSV', 'true') === 'true';
 $lowStock = max(0, (int)ZenxInventoryUpdaterManager::setting('ZENX_INVENTORY_UPDATER_LOW_STOCK', '5'));
+$showLegend = ZenxInventoryUpdaterManager::setting('ZENX_INVENTORY_UPDATER_SHOW_LEGEND', 'true') === 'true';
 $pageSize = min(200, max(10, (int)ZenxInventoryUpdaterManager::setting('ZENX_INVENTORY_UPDATER_PAGE_SIZE', '50')));
 
 $filters = [
@@ -80,7 +81,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($action === 'settings') {
         $boolKeys = ['ZENX_INVENTORY_UPDATER_ENABLED', 'ZENX_INVENTORY_UPDATER_ALLOW_PRICE',
-            'ZENX_INVENTORY_UPDATER_ALLOW_CSV', 'ZENX_INVENTORY_UPDATER_REQUIRE_REASON'];
+            'ZENX_INVENTORY_UPDATER_ALLOW_CSV', 'ZENX_INVENTORY_UPDATER_REQUIRE_REASON',
+            'ZENX_INVENTORY_UPDATER_SHOW_LEGEND'];
         foreach ($boolKeys as $key) {
             if (!isset($_POST[$key])) continue;
             $val = trim((string)$_POST[$key]) === 'true' ? 'true' : 'false';
@@ -278,7 +280,18 @@ $token = ziu_e($_SESSION['securityToken'] ?? '');
 .ziu .green{background:#1e7d32}.ziu .blue{background:#2b6cb0}.ziu .gray{background:#666}.ziu .red{background:#b3261e}
 .ziu .small{color:#555;font-size:13px}
 .ziu .low{background:#fff3cd}.ziu .out{background:#fde8e8}.ziu .neg{background:#f8d7da;font-weight:700}
-.ziu .variant{background:#f4f8ff}
+.ziu .variant{background:#e8f0fe}
+.ziu table tr.low>td{background:#fff3cd}.ziu table tr.out>td{background:#fde8e8}
+.ziu table tr.neg>td{background:#f8d7da;font-weight:700}.ziu table tr.variant>td{background:#e8f0fe}
+.ziu-legend{display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center;margin:10px 0;font-size:14px}
+.ziu-legend .ziu-legend-title{font-weight:700}
+.ziu-legend .ziu-legend-item{display:inline-flex;gap:7px;align-items:center}
+.ziu-swatch{display:inline-block;width:22px;height:16px;border:1px solid #8a8a8a;border-radius:4px;flex:none}
+body.zenx-admin-skin.zenx-dark .ziu .low,body.zenx-admin-skin.zenx-dark .ziu table tr.low>td{background:#57451a!important;color:#f8ecd0}
+body.zenx-admin-skin.zenx-dark .ziu .out,body.zenx-admin-skin.zenx-dark .ziu table tr.out>td{background:#5c2329!important;color:#fbe9ea}
+body.zenx-admin-skin.zenx-dark .ziu .neg,body.zenx-admin-skin.zenx-dark .ziu table tr.neg>td{background:#7a1f28!important;color:#fff;font-weight:700}
+body.zenx-admin-skin.zenx-dark .ziu .variant,body.zenx-admin-skin.zenx-dark .ziu table tr.variant>td{background:#24344d!important;color:#e3edfb}
+body.zenx-admin-skin.zenx-dark .ziu-swatch{border-color:#9aa7b4}
 .ziu .pager{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
 .ziu .pager a{padding:9px 16px;border:1px solid #2b6cb0;border-radius:8px;text-decoration:none;font-weight:700}
 .ziu input[type=hidden]{display:none!important;width:0!important;height:0!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important}
@@ -315,6 +328,7 @@ Every change is written to the audit trail and can be undone.
 <?php if (!ZenxInventoryUpdaterManager::enabled()): ?><strong style="color:#b3261e">Currently turned OFF in Settings.</strong><?php endif; ?></p>
 <details class="zxmg-help"><summary>How It Works</summary><div>
 <p><strong>Bulk edit:</strong> filter, edit quantity/price/status inline, Save changes &mdash; only changed rows write. Variant stock saves per variant and resyncs the parent. <strong>Maintenance:</strong> barcode, In Store vs Ships from Vendor, shipping tag, stock location (prices display-only there). <strong>Scan count:</strong> scan a barcode/model, set or add. <strong>CSV:</strong> export the current filter; import always dry-run previews first, nothing writes until Apply.</p>
+<p><strong>Row colors:</strong> red = out of stock (quantity 0), yellow = low stock (above 0, at or below the Low stock threshold in Settings), stronger red = negative quantity, blue = variant row. The legend above the table can be turned off in Settings.</p>
 <p>Every change is audit-logged (old &rarr; new, source, admin, reason, batch) with one-tap undo on the Audit tab. Unsaved edits warn you before you leave the page.</p>
 </div></details>
 <div class="ziu-tabs">
@@ -371,6 +385,16 @@ Every change is written to the audit trail and can be undone.
   <p><strong><?= number_format($result['total']) ?></strong> product(s) match — page <?= $page ?> of <?= $pages ?>.
   Edit quantities<?= $allowPrice ? ', prices' : '' ?> or status, then Save changes. Only changed rows are written.</p>
 
+  <?php if ($showLegend): ?>
+  <div class="ziu-legend" aria-label="Row color legend">
+    <span class="ziu-legend-title">Row colors:</span>
+    <span class="ziu-legend-item"><span class="ziu-swatch out" aria-hidden="true"></span>Out of stock (0)</span>
+    <?php if ($lowStock > 0): ?><span class="ziu-legend-item"><span class="ziu-swatch low" aria-hidden="true"></span>Low stock (&le;<?= $lowStock ?>)</span><?php endif; ?>
+    <span class="ziu-legend-item"><span class="ziu-swatch neg" aria-hidden="true"></span>Negative</span>
+    <span class="ziu-legend-item"><span class="ziu-swatch variant" aria-hidden="true"></span>Variant</span>
+  </div>
+  <?php endif; ?>
+
   <form method="post" data-zxmg-dirty action="<?= ziu_url(zen_href_link(FILENAME_ZENX_INVENTORY_UPDATER,
         'tab=bulk&action=bulk_save' . ($filterQuery ? '&' . $filterQuery : ''))) ?>">
     <input type="hidden" name="securityToken" value="<?= $token ?>">
@@ -385,9 +409,12 @@ Every change is written to the audit trail and can be undone.
           $pid = (int)$r['products_id'];
           $qty = (float)$r['products_quantity'];
           $rowClass = $qty < 0 ? 'neg' : ($qty == 0 ? 'out' : ($qty <= $lowStock ? 'low' : ''));
+          $rowTitle = $rowClass === 'neg' ? 'Negative stock — quantity below 0'
+              : ($rowClass === 'out' ? 'Out of stock — quantity 0'
+              : ($rowClass === 'low' ? 'Low stock — quantity at or below ' . $lowStock : ''));
           $hasVariants = (int)($r['variant_count'] ?? 0) > 0;
       ?>
-      <tr class="<?= $rowClass ?>">
+      <tr class="<?= $rowClass ?>"<?= $rowTitle !== '' ? ' title="' . ziu_e($rowTitle) . '"' : '' ?>>
         <td><input type="checkbox" class="ziu-check" name="checked[]" value="<?= $pid ?>" form="ziu-adjust-form"></td>
         <td><strong><?= ziu_e($r['products_name']) ?></strong><br>
           <span class="small"><?= ziu_e($r['manufacturers_name'] ?? '') ?>
@@ -423,7 +450,7 @@ Every change is written to the audit trail and can be undone.
       </tr>
       <?php if ($hasVariants && $expandId === $pid):
           foreach (ZenxInventoryUpdaterManager::variants($pid) as $v): ?>
-      <tr class="variant"><td></td>
+      <tr class="variant" title="Variant stock row — saving resyncs the parent quantity"><td></td>
         <td><?= ziu_e($v['label'] !== '' && $v['label'] !== null ? $v['label'] : '(variant)') ?></td>
         <td><?= ziu_e($v['pos_model']) ?></td>
         <td><input class="num" type="number" step="any" name="variant_qty[<?= (int)$v['pos_id'] ?>]"
@@ -634,23 +661,26 @@ Every change is written to the audit trail and can be undone.
     <input type="hidden" name="securityToken" value="<?= $token ?>">
     <?php
     $boolRows = [
-        'ZENX_INVENTORY_UPDATER_ENABLED' => 'Inventory Updater enabled',
-        'ZENX_INVENTORY_UPDATER_ALLOW_PRICE' => 'Allow price edits (off = stock-only tool)',
-        'ZENX_INVENTORY_UPDATER_ALLOW_CSV' => 'Allow CSV import (preview always required)',
-        'ZENX_INVENTORY_UPDATER_REQUIRE_REASON' => 'Require a reason on every change',
+        'ZENX_INVENTORY_UPDATER_ENABLED' => ['Inventory Updater enabled', 'true'],
+        'ZENX_INVENTORY_UPDATER_ALLOW_PRICE' => ['Allow price edits (off = stock-only tool)', 'true'],
+        'ZENX_INVENTORY_UPDATER_ALLOW_CSV' => ['Allow CSV import (preview always required)', 'true'],
+        'ZENX_INVENTORY_UPDATER_REQUIRE_REASON' => ['Require a reason on every change', 'false'],
+        'ZENX_INVENTORY_UPDATER_SHOW_LEGEND' => ['Show row-color legend above the bulk-edit table', 'true'],
     ];
-    foreach ($boolRows as $key => $label):
-        $val = ZenxInventoryUpdaterManager::setting($key, 'true'); ?>
+    foreach ($boolRows as $key => [$label, $default]):
+        $val = ZenxInventoryUpdaterManager::setting($key, $default); ?>
       <div class="ziu-card"><label><strong><?= ziu_e($label) ?></strong></label>
         <select name="<?= ziu_e($key) ?>">
           <option value="true" <?= $val === 'true' ? 'selected' : '' ?>>On</option>
           <option value="false" <?= $val !== 'true' ? 'selected' : '' ?>>Off</option>
-        </select></div>
+        </select> <span class="small">Default: <?= $default === 'true' ? 'On' : 'Off' ?></span></div>
     <?php endforeach; ?>
     <div class="ziu-card"><label><strong>Low stock threshold</strong></label>
-      <input class="num" type="number" min="0" name="ZENX_INVENTORY_UPDATER_LOW_STOCK" value="<?= $lowStock ?>"></div>
+      <input class="num" type="number" min="0" name="ZENX_INVENTORY_UPDATER_LOW_STOCK" value="<?= $lowStock ?>">
+      <span class="small">Default: 5</span></div>
     <div class="ziu-card"><label><strong>Rows per page (10–200)</strong></label>
-      <input class="num" type="number" min="10" max="200" name="ZENX_INVENTORY_UPDATER_PAGE_SIZE" value="<?= $pageSize ?>"></div>
+      <input class="num" type="number" min="10" max="200" name="ZENX_INVENTORY_UPDATER_PAGE_SIZE" value="<?= $pageSize ?>">
+      <span class="small">Default: 50</span></div>
     <div class="zxmg-savebar"><button class="big green" type="submit">Save settings</button><span class="zxmg-unsaved">Unsaved changes</span></div>
   </form>
 <?php endif; ?>

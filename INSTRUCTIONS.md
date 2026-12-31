@@ -1,4 +1,4 @@
-# zenX Inventory Updater v1.1.6
+# zenX Inventory Updater v1.1.8
 One combined inventory module: bulk stock, price and status editing,
 a Maintenance tab (barcode, In Store / drop-ship, shipping tag, stock
 location), scan-to-count, CSV import/export and a full audit trail.
@@ -33,7 +33,11 @@ Requires Zen Cart 2.0.0 through 2.2.3.
 - **Audit**: every change records old → new, source, admin, reason and batch.
   One-tap undo, refused if the value changed again since.
 - **Settings**: enable/disable, allow price edits, allow CSV import,
-  require a reason, low-stock threshold, rows per page.
+  require a reason, show/hide the row-color legend, low-stock
+  threshold, rows per page. Row colors: red = out of stock (0),
+  yellow = low (above 0, at or below the threshold), stronger red =
+  negative, blue = variant row; a legend sits above the table and
+  colored rows carry a hover tooltip.
 
 ## Install
 Admin > Modules > Plugin Manager > zenX Inventory Updater > Install.
@@ -58,3 +62,14 @@ Zen Cart 2.0.0-2.2.3 compatibility: installer configuration key/group writes wra
 ## v1.1.7 (2026-12-30)
 
 - Direct-access guards: opening a plugin PHP file by its web address now shows "Illegal Access" instead of a server error.
+
+## v1.1.8 (2026-12-30)
+
+- Row-color legend above the bulk-edit table: Out of stock (0), Low
+  stock (at or below the Low stock threshold), Negative, Variant —
+  with swatches matching the row colors in light and dark mode.
+- Hover tooltips on colored rows say what the color means.
+- Dark-mode row colors are now defined by the module: out of stock
+  reads red instead of the brownish tone the admin skin produced.
+- New setting: Show Row-Color Legend (default On), in Settings with
+  the default shown beside every field.

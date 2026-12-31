@@ -132,6 +132,7 @@ class ScriptedInstaller extends ScriptedInstallBase
             'ZENX_INVENTORY_UPDATER_ALLOW_CSV' => ['Allow CSV Import', 'true', 'Allow CSV import (always previewed before applying). Export stays available.', $bool],
             'ZENX_INVENTORY_UPDATER_REQUIRE_REASON' => ['Require Change Reason', 'false', 'Require a reason note on bulk saves, bulk adjust, scan counts and CSV imports (written to the audit trail).', $bool],
             'ZENX_INVENTORY_UPDATER_LOW_STOCK' => ['Low Stock Threshold', '5', 'Quantity at or below this (and above zero) counts as low stock in filters and highlighting.', null],
+            'ZENX_INVENTORY_UPDATER_SHOW_LEGEND' => ['Show Row-Color Legend', 'true', 'Show the row-color legend (out of stock / low / negative / variant) above the bulk-edit table.', $bool],
             'ZENX_INVENTORY_UPDATER_PAGE_SIZE' => ['Rows Per Page', '50', 'Products shown per page in bulk edit (10-200).', null],
         ];
         $sort = 1;
